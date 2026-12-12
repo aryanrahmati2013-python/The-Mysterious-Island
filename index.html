@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101216">
+<title>The Mysterious Island — Zombie Survival</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#1a1e24;--red:#c13b45;--muted:#b7bdc7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#30313a 0,#15171c 48%,#090a0d 100%);color:#f4f4f4;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:14px}
+main{width:min(720px,100%);background:rgba(20,23,29,.97);border:1px solid #44434a;border-radius:18px;box-shadow:0 20px 70px #000b;padding:clamp(18px,5vw,36px)}
+header{text-align:center;border-bottom:1px solid #444;padding-bottom:18px;margin-bottom:22px}
+h1{font-size:clamp(1.55rem,7vw,2.65rem);line-height:1.15;letter-spacing:.055em;color:#e35b61;margin:0;text-shadow:0 0 20px #9b202955;overflow-wrap:anywhere}
+.subtitle{color:var(--muted);margin:8px 0 0;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+#story{min-height:110px;font-size:1.04rem;overflow-wrap:anywhere}
+.choices{display:grid;gap:10px;margin-top:22px}
+button{width:100%;min-height:48px;border:1px solid #65474d;border-radius:12px;padding:13px 16px;background:#28232a;color:#fff;font-size:1rem;text-align:left;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+button:focus-visible{outline:2px solid #f08087;outline-offset:3px}
+button.primary{background:#8e252d;border-color:#c64b53;text-align:center;font-weight:700}
+button:active{transform:scale(.99)}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #777;background:#101216;color:white;font-size:1rem;margin:10px 0}
+.footer{color:var(--muted);font-size:.84rem;text-align:center;margin:24px 0 0}
+.ending{margin-top:20px;padding:20px 14px;border:1px solid #87434a;border-radius:14px;background:linear-gradient(145deg,#25191e,#15171c);text-align:center}
+.ending h2{color:#ef646b;letter-spacing:.12em;font-size:clamp(1.4rem,6vw,2rem);margin:0 0 8px}
+.ending p{margin:5px 0;color:#d9dce2}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>THE MYSTERIOUS ISLAND</h1>
+<p class="subtitle">A Zombie Survival Story</p>
+</header>
+<section id="story" aria-live="polite"></section>
+<div id="choices" class="choices"></div>
+<p class="footer">Created by Aryan Rahmati · Version 1.0</p>
+</main>
+<script>
+const story=document.getElementById('story');
+const choices=document.getElementById('choices');
+let player='Survivor';
+let difficulty='Normal';
+
+function show(text, options=[]){
+ story.textContent=text;
+ choices.replaceChildren();
+ options.forEach(([label,action],i)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  if(i===0) button.classList.add('primary');
+  button.addEventListener('click',action);
+  choices.appendChild(button);
+ });
+}
+function menu(){
+ show('A mysterious island. A dark cave. Something is waiting beyond the trees. Are you ready to discover what happened here?',[
+  ['New Game',nameScreen],
+  ['About',about],
+ ]);
+}
+function about(){
+ show('THE MYSTERIOUS ISLAND\nA Zombie Survival Story\n\nCreated by: Aryan Rahmati\nVersion: 1.0',[['Back to menu',menu]]);
+}
+function nameScreen(){
+ story.textContent='Enter your nickname:';
+ choices.replaceChildren();
+ const input=document.createElement('input');
+ input.placeholder='Your nickname';
+ input.maxLength=24;
+ input.autocomplete='nickname';
+ choices.appendChild(input);
+ const button=document.createElement('button');
+ button.className='primary';
+ button.textContent='Continue';
+ button.onclick=()=>{player=input.value.trim()||'Survivor';difficultyScreen();};
+ choices.appendChild(button);
+ input.focus();
+}
+function difficultyScreen(){
+ show(`Hello, ${player}. Choose your difficulty.`,[
+  ['Hard',()=>start('Hard')],
+  ['Normal',()=>start('Normal')],
+  ['Easy',()=>start('Easy')]
+ ]);
+}
+function start(level){
+ difficulty=level;
+ show(`Difficulty set to: ${difficulty}. Good luck, ${player}!\n\nYou wake up in a dark cave. You find an old map. Do you follow it?`,[
+  ['Yes — follow the map',forest],
+  ['No — stay in the cave',caveDeath]
+ ]);
+}
+function caveDeath(){
+ show('You stay in the cave all night. Suddenly, a zombie bites you. You have been killed!',[['Play again',menu]]);
+}
+function forest(){
+ show('You follow the map out of the cave. You are now in a forest. You see an old house. Would you like to go inside?',[
+  ['Yes — enter the house',houseDeath],
+  ['No — keep walking',rabbit]
+ ]);
+}
+function houseDeath(){
+ show('You enter the old house. You hear footsteps... Suddenly, a ghost appears. You have been killed!',[['Play again',menu]]);
+}
+function rabbit(){
+ show('You walk past the house and continue along the path. You find a rabbit. Would you kill and eat it?',[
+  ['Yes',rabbitDeath],
+  ['No',mushroom]
+ ]);
+}
+function rabbitDeath(){
+ show('You eat the rabbit. Oh no! It was poisonous. You have been killed!',[['Play again',menu]]);
+}
+function mushroom(){
+ show('You leave the rabbit alone. You find a fresh, non-poisonous mushroom and eat it.\n\nCongratulations! You have escaped the forest.\n\nYou have two choices: swim across the ocean or walk through the desert.',[
+  ['Swim across the ocean',oceanDeath],
+  ['Walk through the desert',desert]
+ ]);
+}
+function oceanDeath(){
+ show('You swim across the ocean, but soon become exhausted. A shark approaches. You do not survive.',[['Play again',menu]]);
+}
+function desert(){
+ show('You walk through the desert for several hours. You become thirsty, but then you find a bottle of water. Would you drink it?',[
+  ['Yes',drinkWater],
+  ['No',thirstDeath]
+ ]);
+}
+function thirstDeath(){
+ show('You refuse to drink the water. You die of thirst.',[['Play again',menu]]);
+}
+function drinkWater(){
+ show('You drink the water and continue your journey. You begin to feel dizzy, but you refuse to give up.\n\nNight falls. You are hungry and thirsty. Would you drink the liquid from a cactus?',[
+  ['Yes',cactusEnding],
+  ['No',hungerDeath]
+ ]);
+}
+function hungerDeath(){
+ show('You decide not to drink from the cactus. You become too weak to continue. Your journey ends here.',[['Play again',menu]]);
+}
+function cactusEnding(){
+ story.textContent='';
+ const ending=document.createElement('div');
+ ending.className='ending';
+ const title=document.createElement('h2');
+ title.textContent='GAME FINISHED';
+ const line1=document.createElement('p');
+ line1.textContent='You survive for one more day. Rescuers finally find you, and you escape the mysterious island — Zombie Island.';
+ const line2=document.createElement('p');
+ line2.textContent='When you return home, you search the web and discover the truth: the island was full of zombies. While you were asleep on the island, a zombie bit you. You became infected.';
+ const line3=document.createElement('p');
+ line3.textContent='After you became infected, the infection spread around the world, and most of the world’s population died.';
+ const credit=document.createElement('p');
+ credit.textContent='Created by Aryan Rahmati · Version 1.0';
+ ending.append(title,line1,line2,line3,credit);
+ story.appendChild(ending);
+ choices.replaceChildren();
+ const again=document.createElement('button');
+ again.className='primary';
+ again.textContent='Play Again';
+ again.onclick=menu;
+ choices.appendChild(again);
+}
+menu();
+</script>
+</body>
+</html>
